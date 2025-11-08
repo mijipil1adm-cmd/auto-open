@@ -1,0 +1,32 @@
+local load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local clientData = require(game.ReplicatedStorage.ClientModules.Core.ClientData)
+local routerClient = load("RouterClient")
+local module = require(game.ReplicatedStorage.ClientModules.Utilities.ClickTapInWorldExclusionList)
+
+local function getGoldFishs()
+    local ids = {}
+    local inventory = clientData.get("inventory")
+
+    for _, item in inventory.food do
+        local itemId = item.id
+        local unique = item.unique
+
+        if itemId == "golden_goldfish" then
+            table.insert(ids, unique)
+        end
+    end
+
+    return ids
+end
+
+while true do
+    task.wait(1)
+    local ids = getGoldFishs()
+
+    if #ids > 0 then
+        for _, id in ids do
+            routerClient.get("ToolAPI/Equip"):InvokeServer(id)
+            module.call_callback()
+        end
+    end
+end
